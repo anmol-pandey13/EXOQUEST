@@ -1,0 +1,153 @@
+{
+  "best_model_name": "Gradient Boosting",
+  "n_train_samples": 6538,
+  "n_test_samples": 1635,
+  "feature_names": [
+    "pl_orbper",
+    "pl_trandurh",
+    "pl_trandep",
+    "pl_rade",
+    "pl_eqt",
+    "pl_insol",
+    "st_teff",
+    "st_rad",
+    "st_logg",
+    "st_tmag",
+    "st_dist",
+    "st_mass",
+    "pl_sma",
+    "pl_trandep_snr",
+    "feat_rp_over_rs",
+    "feat_depth_consistency",
+    "feat_duty_cycle",
+    "feat_stellar_density",
+    "feat_duration_ratio",
+    "feat_log_period",
+    "feat_log_depth",
+    "feat_log_insol"
+  ],
+  "comparison_table": [
+    {
+      "Model": "Gradient Boosting",
+      "CV Accuracy (mean)": 0.7057194967582225,
+      "CV Macro Precision (mean)": 0.6293668361704572,
+      "CV Macro Recall (mean)": 0.6355536367184105,
+      "CV Macro F1 (mean)": 0.6316597467560638,
+      "CV Macro F1 (std)": 0.014155406471123599,
+      "CV Weighted F1 (mean)": 0.70594743144363,
+      "Fit Time (s)": 3.7296258926391603
+    },
+    {
+      "Model": "Random Forest",
+      "CV Accuracy (mean)": 0.7222412135080688,
+      "CV Macro Precision (mean)": 0.6600454343168779,
+      "CV Macro Recall (mean)": 0.5939155556048045,
+      "CV Macro F1 (mean)": 0.6172438368153085,
+      "CV Macro F1 (std)": 0.009784958473559749,
+      "CV Weighted F1 (mean)": 0.708890273279944,
+      "Fit Time (s)": 2.127559947967529
+    },
+    {
+      "Model": "Logistic Regression",
+      "CV Accuracy (mean)": 0.5934553767176974,
+      "CV Macro Precision (mean)": 0.5350286689667406,
+      "CV Macro Recall (mean)": 0.5913359499633244,
+      "CV Macro F1 (mean)": 0.5413553236716317,
+      "CV Macro F1 (std)": 0.010313215272471733,
+      "CV Weighted F1 (mean)": 0.6127406963101698,
+      "Fit Time (s)": 1.3960150241851808
+    }
+  ],
+  "class_to_int": {
+    "CONFIRMED": 0,
+    "CANDIDATE": 1,
+    "FALSE POSITIVE": 2
+  },
+  "int_to_class": {
+    "0": "CONFIRMED",
+    "1": "CANDIDATE",
+    "2": "FALSE POSITIVE"
+  },
+  "model_selection": "grouped cross-validation on training partition only",
+  "test_set_used_for_selection": false,
+  "evaluation_metrics": {
+    "accuracy": 0.7076,
+    "macro_precision": 0.636,
+    "macro_recall": 0.6545,
+    "macro_f1": 0.6442,
+    "weighted_f1": 0.7103,
+    "confusion_matrix": [
+      [
+        185,
+        93,
+        9
+      ],
+      [
+        126,
+        815,
+        123
+      ],
+      [
+        17,
+        110,
+        157
+      ]
+    ],
+    "classification_report": {
+      "CONFIRMED": {
+        "precision": 0.5640243902439024,
+        "recall": 0.6445993031358885,
+        "f1-score": 0.6016260162601627,
+        "support": 287.0
+      },
+      "CANDIDATE": {
+        "precision": 0.8005893909626719,
+        "recall": 0.7659774436090225,
+        "f1-score": 0.7829010566762729,
+        "support": 1064.0
+      },
+      "FALSE POSITIVE": {
+        "precision": 0.5432525951557093,
+        "recall": 0.5528169014084507,
+        "f1-score": 0.5479930191972077,
+        "support": 284.0
+      },
+      "accuracy": 0.7076452599388379,
+      "macro avg": {
+        "precision": 0.635955458787428,
+        "recall": 0.654464549384454,
+        "f1-score": 0.6441733640445477,
+        "support": 1635.0
+      },
+      "weighted avg": {
+        "precision": 0.7143644336443452,
+        "recall": 0.7076452599388379,
+        "f1-score": 0.7102773140197113,
+        "support": 1635.0
+      }
+    },
+    "class_names": [
+      "CONFIRMED",
+      "CANDIDATE",
+      "FALSE POSITIVE"
+    ]
+  },
+  "feature_importances": [],
+  "input_features": [
+    "pl_orbper",
+    "pl_trandurh",
+    "pl_trandep",
+    "pl_rade",
+    "pl_eqt",
+    "pl_insol",
+    "st_teff",
+    "st_rad",
+    "st_logg",
+    "st_tmag",
+    "st_dist",
+    "st_mass",
+    "pl_sma",
+    "pl_trandep_snr"
+  ],
+  "evaluation_protocol": "winner selected using grouped CV on training data; final test evaluated once"
+}

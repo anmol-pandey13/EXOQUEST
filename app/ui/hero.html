@@ -1,0 +1,69 @@
+<!doctype html><meta charset="utf-8">
+<style>
+*{box-sizing:border-box;margin:0}body{font-family:"Segoe UI","Trebuchet MS",sans-serif;color:#F8FAFC;background:#0B0E14}
+h1{font-size:clamp(28px,4.5vw,50px);line-height:1.1;margin-bottom:12px}p{color:#94A3B8;line-height:1.55}
+.top{display:grid;grid-template-columns:1fr 1.25fr;gap:24px;align-items:center;min-height:400px}
+canvas{width:100%;height:360px;cursor:grab;touch-action:none;border-radius:18px;background:#151A23}
+.row{display:flex;gap:14px;align-items:center;margin-top:18px;flex-wrap:wrap}
+button{font:inherit;color:#F8FAFC;background:#151A23;border:1px solid #2A3344;border-radius:30px;padding:9px 18px;cursor:pointer;transition:.25s}
+button:hover{transform:translateY(-2px);border-color:#F59E0B}button.on{background:#F59E0B;color:#0B0E14;border-color:#F59E0B}
+button:focus-visible,input:focus-visible{outline:2px solid #38BDF8}input{accent-color:#F59E0B}
+#read{font-size:15px;margin-top:14px;min-height:24px;color:#38BDF8}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:26px 0;text-align:center}
+.stats b{display:block;font-size:32px;color:#F59E0B}.stats span{color:#94A3B8;font-size:14px}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}
+.view{overflow:hidden;background:#151A23;border-radius:16px}.track{display:flex;transition:transform .55s cubic-bezier(.2,.8,.2,1)}
+.slide{min-width:100%;padding:22px 26px}.slide h3{margin-bottom:6px}
+@media(max-width:700px){.top{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<div class="top"><div>
+<h1>Finding planets in the dimming of stars</h1>
+<p>When a planet crosses its star, the star looks slightly fainter. Drag the planet across the star and watch the graph below respond.</p>
+<div class="row"><button id="play">Pause orbit</button><label>Planet size <input id="size" type="range" min="8" max="34" value="20"></label></div>
+<div id="read" aria-live="polite"></div></div>
+<canvas id="c" aria-label="Interactive transit illustration"></canvas></div>
+<div class="stats">
+<div><b data-n="8146">0</b><span>labelled TESS objects</span></div>
+<div><b data-n="22">0</b><span>model features</span></div>
+<div><b data-n="72.13" data-d="2" data-s="%">0</b><span>test accuracy</span></div>
+<div><b data-n="66.20" data-d="2" data-s="%">0</b><span>test macro F1</span></div></div>
+<h3>How the classifier works</h3><p>Click a step.</p><div class="steps" id="steps"></div>
+<div class="view"><div class="track" id="track"></div></div>
+<script>
+const S=[["1. Collect","The TESS Objects of Interest table from the NASA Exoplanet Archive: 8,151 rows."],
+["2. Label","Follow-up codes become three classes: Confirmed, Candidate and False Positive."],
+["3. Split by star","80% for training, 20% held out. All objects of one star stay on the same side, so nothing leaks."],
+["4. Build features","14 catalogue values plus 8 physics-based features, with gaps filled using training medians only."],
+["5. Compare","Logistic Regression, Random Forest and Gradient Boosting, using five-fold grouped cross-validation and macro F1."],
+["6. Test","Gradient Boosting won and was scored one time on 1,629 unseen records."]];
+const track=document.getElementById('track'),steps=document.getElementById('steps');
+S.forEach(([t,d],i)=>{track.innerHTML+=`<div class="slide"><h3>${t.slice(3)}</h3><p>${d}</p></div>`;
+const b=document.createElement('button');b.textContent=t;b.onclick=()=>go(i);steps.appendChild(b)});
+function go(i){track.style.transform=`translateX(${-100*i}%)`;[...steps.children].forEach((b,j)=>b.classList.toggle('on',i==j))}go(0);
+const t0=performance.now();(function count(t){const k=Math.min(1,(t-t0)/1400),e=1-(1-k)**3;
+document.querySelectorAll('b[data-n]').forEach(b=>b.textContent=(b.dataset.n*e).toLocaleString('en-US',{minimumFractionDigits:+(b.dataset.d||0),maximumFractionDigits:+(b.dataset.d||0)})+(b.dataset.s||''));if(k<1)requestAnimationFrame(count)})(t0);
+const c=document.getElementById('c'),g=c.getContext('2d'),size=document.getElementById('size'),play=document.getElementById('play');
+let x=0,running=!matchMedia('(prefers-reduced-motion: reduce)').matches,drag=false,trace=[];
+play.textContent=running?'Pause orbit':'Start orbit';
+play.onclick=()=>{running=!running;play.textContent=running?'Pause orbit':'Start orbit'};
+const stars=Array.from({length:70},()=>[Math.random(),Math.random()*.62,Math.random()]);
+function move(e){const r=c.getBoundingClientRect();x=(e.clientX-r.left)/r.width}
+c.onpointerdown=e=>{drag=true;c.setPointerCapture(e.pointerId);move(e)};c.onpointermove=e=>drag&&move(e);c.onpointerup=()=>drag=false;
+function overlap(d,R,r){if(d>=R+r)return 0;if(d<=R-r)return Math.PI*r*r;
+const a=Math.acos((d*d+r*r-R*R)/(2*d*r)),b=Math.acos((d*d+R*R-r*r)/(2*d*R));
+return r*r*a+R*R*b-.5*Math.sqrt((-d+r+R)*(d+r-R)*(d-r+R)*(d+r+R))}
+function frame(t){const W=c.width=c.clientWidth*2,H=c.height=c.clientHeight*2;g.scale(2,2);const w=W/2,h=H/2;
+if(running&&!drag)x=(x+.0028)%1;
+stars.forEach(([a,b,p])=>{g.fillStyle=`rgba(248,250,252,${.25+.35*Math.abs(Math.sin(t/900+p*6))})`;g.fillRect(a*w,b*h,1.5,1.5)});
+const R=72,r=+size.value,sx=w/2,sy=h*.34,px=x*w;
+const gl=g.createRadialGradient(sx,sy,R*.5,sx,sy,R*1.9);gl.addColorStop(0,'rgba(245,158,11,.5)');gl.addColorStop(1,'rgba(245,158,11,0)');
+g.fillStyle=gl;g.beginPath();g.arc(sx,sy,R*1.9,0,7);g.fill();g.fillStyle='#FBBF24';g.beginPath();g.arc(sx,sy,R,0,7);g.fill();
+g.fillStyle='#0B0E14';g.strokeStyle='#38BDF8';g.lineWidth=2;g.beginPath();g.arc(px,sy,r,0,7);g.fill();g.stroke();
+const dip=overlap(Math.abs(px-sx),R,r)/(Math.PI*R*R);
+if(running||drag){trace.push(dip);if(trace.length>240)trace.shift()}
+g.strokeStyle=dip>0?'#ff6b6b':'#38BDF8';g.beginPath();trace.forEach((v,i)=>{const X=16+i/239*(w-32),Y=h*.72+v*h*1.0;i?g.lineTo(X,Y):g.moveTo(X,Y)});g.stroke();
+g.fillStyle='#94A3B8';g.font='13px Segoe UI';g.fillText('Brightness over time (illustration, not TESS data)',16,h*.68);
+document.getElementById('read').textContent=dip>0?`Transit: the star is ${(dip*100).toFixed(1)}% dimmer`:'No transit: full brightness';
+requestAnimationFrame(frame)}requestAnimationFrame(frame);
+</script>

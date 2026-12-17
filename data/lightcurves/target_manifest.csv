@@ -1,0 +1,9 @@
+target_name,tic_id,toi,description,file_name,sector,points,downloaded_utc,status,error
+TOI-700,150428135,700.01–700.04,Well-studied multi-planet system,TIC_150428135.csv,1,18279,2026-11-12T16:41:52+00:00,ready,
+TOI-270,259377017,270.01–270.03,Multi-planet system,TIC_259377017.csv,3,12983,2026-11-12T16:41:52+00:00,ready,
+TOI-451,257605131,451.01–451.03,Multi-object TOI system,TIC_257605131.csv,4,14790,2026-11-12T16:41:52+00:00,ready,
+TOI-102,149603524,102.01,TOI target with public-catalog record,TIC_149603524.csv,1,18278,2026-11-12T16:41:52+00:00,ready,
+TOI-813,55525572,813.01,TOI target with public-catalog record,TIC_55525572.csv,4,14742,2026-11-12T16:41:52+00:00,ready,
+TOI-1798,198153540,1798.01–1798.02,Multi-object TOI system,TIC_198153540.csv,16,14163,2026-11-12T16:41:52+00:00,ready,
+TOI-1001,88863718,1001.01,TOI target selected for replay library,TIC_88863718.csv,34,100951,2026-11-12T16:41:52+00:00,ready,
+TOI-1000,50365310,1000.01,TOI target selected for replay library,TIC_50365310.csv,34,101901,2026-11-12T16:41:52+00:00,ready,
